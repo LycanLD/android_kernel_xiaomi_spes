@@ -1,0 +1,56 @@
+# Okami 2.0 kernel build (spes / spesn, Murali DT)
+
+name: Build Okami 2.0
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [okami-2.0]
+
+jobs:
+  bakasu:
+    name: BakaSU + SUSFS + NoMount
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Build
+        uses: dabao1955/kernel_build_action@main
+        with:
+          kernel-url: https://github.com/lyc4nld/android_kernel_xiaomi_spes.git
+          kernel-dir: .
+          kernel-branch: okami-2.0
+          config: vendor/spes-perf_defconfig
+          arch: arm64
+          aosp-gcc: true
+          aosp-clang: true
+          ksu-other: true
+          ksu-url: https://github.com/Baka-SU/BakaSU
+          aosp-clang-version: r596125
+          anykernel3: true
+          anykernel3-url: https://github.com/lyc4nld/AnyKernel3
+          extra-cmd: LLVM=1 LLVM_IAS=1
+          zip-name: Okami-2.0-BakaSU-SUSFS-NoMount
+
+  apatch:
+    name: Clean / APatch compatible
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Build
+        uses: dabao1955/kernel_build_action@main
+        with:
+          kernel-url: https://github.com/lyc4nld/android_kernel_xiaomi_spes.git
+          kernel-dir: .
+          kernel-branch: okami-2.0
+          config: vendor/spes-apatch_defconfig
+          arch: arm64
+          aosp-gcc: true
+          aosp-clang: true
+          ksu-other: false
+          aosp-clang-version: r596125
+          anykernel3: true
+          anykernel3-url: https://github.com/lyc4nld/AnyKernel3
+          extra-cmd: LLVM=1 LLVM_IAS=1
+          zip-name: Okami-2.0-Clean-APatch
