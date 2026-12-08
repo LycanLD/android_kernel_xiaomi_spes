@@ -124,6 +124,9 @@ int main(int argc, char **argv)
 #ifdef OPENSSL_IS_BORINGSSL
 		ERR(1, "BoringSSL does not support extracting from PKCS#11");
 		exit(1);
+#elif defined(OPENSSL_NO_ENGINE)
+		ERR(1, "OpenSSL built without ENGINE support: PKCS#11 unavailable");
+		exit(1);
 #else
 		ENGINE *e;
 		struct {
