@@ -485,9 +485,6 @@ void sde_connector_schedule_status_work(struct drm_connector *connector,
 	if (!c_conn)
 		return;
 
-	if (!en)
-		_sde_connector_set_esd_irq(c_conn, false);
-
 	/* Return if there is no change in ESD status check condition */
 	if (en == c_conn->esd_status_check)
 		return;
@@ -563,13 +560,10 @@ static int _sde_connector_update_power_locked(struct sde_connector *c_conn)
 	c_conn->last_panel_power_mode = mode;
 
 	mutex_unlock(&c_conn->lock);
-	if (mode != SDE_MODE_DPMS_ON) {
+	if (mode != SDE_MODE_DPMS_ON)
 		sde_connector_schedule_status_work(connector, false);
-	} else {
+	else
 		sde_connector_schedule_status_work(connector, true);
-		if (c_conn->allow_bl_update)
-			_sde_connector_set_esd_irq(c_conn, true);
-	}
 	mutex_lock(&c_conn->lock);
 
 	return rc;
@@ -923,9 +917,6 @@ void sde_connector_helper_bridge_enable(struct drm_connector *connector)
 		backlight_update_status(c_conn->bl_device);
 	}
 	c_conn->panel_dead = false;
-	if (c_conn->dpms_mode == DRM_MODE_DPMS_ON &&
-			c_conn->lp_mode == SDE_MODE_DPMS_ON)
-		_sde_connector_set_esd_irq(c_conn, true);
 }
 
 int sde_connector_clk_ctrl(struct drm_connector *connector, bool enable)
