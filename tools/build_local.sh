@@ -1,6 +1,5 @@
 #!/bin/sh
-# Local Okami 2.0 build helper (spes / spesn, Murali DT)
-# Usage: tools/build_local.sh [defconfig] [jobs]
+# Author: Lyc4nLD
 set -e
 DEFCONFIG="${1:-vendor/spes-perf_defconfig}"
 JOBS="${2:-4}"

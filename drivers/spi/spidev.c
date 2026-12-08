@@ -185,7 +185,6 @@ spidev_read(struct file *filp, char __user *buf, size_t count, loff_t *f_pos)
 		else
 			status = status - missing;
 	}
-/* Okami: keep rx buffer allocated (avoid order-4 alloc when fragmented) */
 read_unlock:
 /* 2021.08.18 longcheer xugui added for buffer kmalloc size end */
 	mutex_unlock(&spidev->buf_lock);
@@ -227,7 +226,6 @@ spidev_write(struct file *filp, const char __user *buf,
 		status = spidev_sync_write(spidev, count);
 	else
 		status = -EFAULT;
-/* Okami: keep tx buffer allocated (avoid order-4 alloc when fragmented) */
 write_unlock:
 /* 2021.08.18 longcheer xugui added for buffer kmalloc size end */
 	mutex_unlock(&spidev->buf_lock);
@@ -820,8 +818,7 @@ static int spidev_probe(struct spi_device *spi)
 	if (!spidev)
 		return -ENOMEM;
 
-	/* Okami: preallocate buffers at boot to avoid order-4 allocations
-	 * when memory is fragmented (IR crash with AC attached). */
+	/* from lvd3767/android_kernel_xiaomi_spes-banking, commit 7e9eed1b */
 	spidev->tx_buffer = kmalloc(bufsiz, GFP_KERNEL);
 	spidev->rx_buffer = kmalloc(bufsiz, GFP_KERNEL);
 

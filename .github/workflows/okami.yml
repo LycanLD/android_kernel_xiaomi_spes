@@ -1,6 +1,4 @@
-# Okami 2.0 kernel build (spes / spesn, Murali DT)
-
-name: Build Okami 2.0
+name: kernel
 
 on:
   workflow_dispatch:
@@ -30,7 +28,7 @@ jobs:
           anykernel3: true
           anykernel3-url: https://github.com/lyc4nld/AnyKernel3
           extra-cmd: LLVM=1 LLVM_IAS=1
-          zip-name: Okami-2.0-BakaSU-SUSFS-NoMount
+          zip-name: Okami-2.1-BakaSU-SUSFS-NoMount
 
   apatch:
     name: Clean / APatch compatible
@@ -53,4 +51,4 @@ jobs:
           anykernel3: true
           anykernel3-url: https://github.com/lyc4nld/AnyKernel3
           extra-cmd: LLVM=1 LLVM_IAS=1
-          zip-name: Okami-2.0-Clean-APatch
+          zip-name: Okami-2.1-Clean-APatch

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * spes IR shim: expose a LIRC-style /dev/lirc0 that accepts the pattern
- * format used by the AOSP/LineageOS IR HAL and translates it into the
- * software-modulated byte stream expected by the Xiaomi IR hardware on
- * /dev/spidev0.1.
+ * Author: Lyc4nLD
+ * Waveform tables from Xiaomi consumerir.default.so (SM6225 / sapphire).
+ * Pattern format from LineageOS android_hardware_lineage_interfaces.
  */
 
 #include <linux/module.h>
@@ -18,7 +17,6 @@
 #define IR_SPI_DEV "/dev/spidev0.1"
 #define DEFAULT_CARRIER_KHZ 38
 
-/* Byte offsets from the original blob's case-table base. */
 static const u8 ir_state_jump[25] = {
 	0x00, 0x30, 0x20, 0x28, 0x10, 0x38, 0x48, 0x2c,
 	0x54, 0x18, 0x50, 0x0c, 0x14, 0x44, 0x08, 0x24,
@@ -31,33 +29,32 @@ struct ir_step {
 	u8 next;
 };
 
-/* Case table indexed by (ir_state_jump[state] / 4). */
 static const struct ir_step ir_steps[25] = {
-	{ 0x00, 1  }, /* case 0  */
-	{ 0x00, 17 }, /* case 1  */
-	{ 0xff, 15 }, /* case 2  */
-	{ 0xff, 12 }, /* case 3  */
-	{ 0x07, 5  }, /* case 4  */
-	{ 0xf0, 13 }, /* case 5  */
-	{ 0xe0, 10 }, /* case 6  */
-	{ 0xff, 0  }, /* case 7  */
-	{ 0xff, 3  }, /* case 8  */
-	{ 0xf8, 16 }, /* case 9  */
-	{ 0x80, 4  }, /* case 10 */
-	{ 0x03, 8  }, /* case 11 */
-	{ 0x0f, 2  }, /* case 12 */
-	{ 0x7f, 18 }, /* case 13 */
-	{ 0xff, 6  }, /* case 14 */
-	{ 0x3f, 21 }, /* case 15 */
-	{ 0xfe, 22 }, /* case 16 */
-	{ 0x00, 14 }, /* case 17 */
-	{ 0xc0, 7  }, /* case 18 */
-	{ 0xfc, 19 }, /* case 19 */
-	{ 0x01, 11 }, /* case 20 */
-	{ 0xff, 9  }, /* case 21 */
-	{ 0x00, 23 }, /* case 22 */
-	{ 0x00, 20 }, /* case 23 */
-	{ 0x1f, 24 }, /* case 24 */
+	{ 0x00, 1  },
+	{ 0x00, 17 },
+	{ 0xff, 15 },
+	{ 0xff, 12 },
+	{ 0x07, 5  },
+	{ 0xf0, 13 },
+	{ 0xe0, 10 },
+	{ 0xff, 0  },
+	{ 0xff, 3  },
+	{ 0xf8, 16 },
+	{ 0x80, 4  },
+	{ 0x03, 8  },
+	{ 0x0f, 2  },
+	{ 0x7f, 18 },
+	{ 0xff, 6  },
+	{ 0x3f, 21 },
+	{ 0xfe, 22 },
+	{ 0x00, 14 },
+	{ 0xc0, 7  },
+	{ 0xfc, 19 },
+	{ 0x01, 11 },
+	{ 0xff, 9  },
+	{ 0x00, 23 },
+	{ 0x00, 20 },
+	{ 0x1f, 24 },
 };
 
 static unsigned int ir_carrier_khz = DEFAULT_CARRIER_KHZ;
