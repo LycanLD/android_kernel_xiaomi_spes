@@ -185,10 +185,7 @@ spidev_read(struct file *filp, char __user *buf, size_t count, loff_t *f_pos)
 		else
 			status = status - missing;
 	}
-/* 2021.08.18 longcheer xugui added for buffer kmalloc size begin */
-	kfree(spidev->rx_buffer);
-	spidev->rx_buffer = NULL;
-
+/* Okami: keep rx buffer allocated (avoid order-4 alloc when fragmented) */
 read_unlock:
 /* 2021.08.18 longcheer xugui added for buffer kmalloc size end */
 	mutex_unlock(&spidev->buf_lock);
@@ -230,10 +227,7 @@ spidev_write(struct file *filp, const char __user *buf,
 		status = spidev_sync_write(spidev, count);
 	else
 		status = -EFAULT;
-/* 2021.08.18 longcheer xugui added for buffer kmalloc size begin */
-	kfree(spidev->tx_buffer);
-	spidev->tx_buffer = NULL;
-
+/* Okami: keep tx buffer allocated (avoid order-4 alloc when fragmented) */
 write_unlock:
 /* 2021.08.18 longcheer xugui added for buffer kmalloc size end */
 	mutex_unlock(&spidev->buf_lock);
@@ -680,6 +674,13 @@ err_find_dev:
 	return status;
 }
 
+static void spidev_free(struct spidev_data *spidev)
+{
+	kfree(spidev->tx_buffer);
+	kfree(spidev->rx_buffer);
+	kfree(spidev);
+}
+
 static int spidev_release(struct inode *inode, struct file *filp)
 {
 	struct spidev_data	*spidev;
@@ -709,7 +710,7 @@ static int spidev_release(struct inode *inode, struct file *filp)
 /* 2021.08.18 longcheer xugui removed for buffer kmalloc size end */
 
 		if (dofree)
-			kfree(spidev);
+			spidev_free(spidev);
 		else
 			spidev->speed_hz = spidev->spi->max_speed_hz;
 	}
@@ -819,6 +820,11 @@ static int spidev_probe(struct spi_device *spi)
 	if (!spidev)
 		return -ENOMEM;
 
+	/* Okami: preallocate buffers at boot to avoid order-4 allocations
+	 * when memory is fragmented (IR crash with AC attached). */
+	spidev->tx_buffer = kmalloc(bufsiz, GFP_KERNEL);
+	spidev->rx_buffer = kmalloc(bufsiz, GFP_KERNEL);
+
 	/* Initialize the driver data */
 	spidev->spi = spi;
 	spin_lock_init(&spidev->spi_lock);
@@ -854,7 +860,7 @@ static int spidev_probe(struct spi_device *spi)
 	if (status == 0)
 		spi_set_drvdata(spi, spidev);
 	else
-		kfree(spidev);
+		spidev_free(spidev);
 
 	return status;
 }
@@ -874,7 +880,7 @@ static int spidev_remove(struct spi_device *spi)
 	device_destroy(spidev_class, spidev->devt);
 	clear_bit(MINOR(spidev->devt), minors);
 	if (spidev->users == 0)
-		kfree(spidev);
+		spidev_free(spidev);
 	mutex_unlock(&device_list_lock);
 
 	return 0;
