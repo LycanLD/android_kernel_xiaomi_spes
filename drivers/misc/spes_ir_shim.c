@@ -13,6 +13,7 @@
 #include <linux/uaccess.h>
 #include <linux/lirc.h>
 #include <linux/mutex.h>
+#include <linux/mm.h>
 
 #define IR_SPI_DEV "/dev/spidev0.1"
 #define DEFAULT_CARRIER_KHZ 38
@@ -170,7 +171,7 @@ static long ir_lirc_ioctl(struct file *file, unsigned int cmd, unsigned long arg
 		if (val >= 1000 && val <= 100000)
 			ir_carrier_khz = val / 1000;
 		return 0;
-	case LIRC_GET_SEND_CARRIER:
+	case _IOR('i', 0x00000012, __u32):
 		if (put_user(ir_carrier_khz * 1000, (unsigned int __user *)arg))
 			return -EFAULT;
 		return 0;
