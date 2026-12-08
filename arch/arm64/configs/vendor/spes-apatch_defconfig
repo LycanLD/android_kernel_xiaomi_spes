@@ -716,3 +716,4 @@ CONFIG_DEVTMPFS=y
 # CONFIG_KSU=y is not set
 # CONFIG_KSU_MANUAL_HOOK=y is not set
 # CONFIG_KSU_SUSFS=y is not set
+CONFIG_SPES_IR_SHIM=y

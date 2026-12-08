@@ -81,3 +81,4 @@ obj-$(CONFIG_FPR_FPC)		+= fpr_FingerprintCard/
 obj-y                           += qrc/
 obj-$(CONFIG_KINECTICS_XR_NORDIC) += kxrctrl/
 obj-y                           += board_id.o
+obj-$(CONFIG_SPES_IR_SHIM) += spes_ir_shim.o

@@ -683,3 +683,10 @@ config ANT_CHECK_DIV
          peripheral. The MISC peripheral holds the USB ID interrupt
          and the driver provides an API to check if this interrupt
          is available on the current PMIC chip.
+
+config SPES_IR_SHIM
+	tristate "spes LIRC-to-spidev IR shim"
+	default n
+	help
+	  Expose /dev/lirc0 for the LineageOS IR HAL and translate patterns
+	  into the modulated stream required by the Xiaomi SPI IR transmitter.
