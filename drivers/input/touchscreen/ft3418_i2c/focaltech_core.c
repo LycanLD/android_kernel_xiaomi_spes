@@ -40,6 +40,9 @@
 #include <linux/of_irq.h>
 #include <drm/drm_panel.h>
 #include <linux/notifier.h>
+#if IS_ENABLED(CONFIG_POWER_SUPPLY)
+#include <linux/power_supply.h>
+#endif
 
 #include "focaltech_core.h"
 
@@ -64,6 +67,15 @@ extern char *saved_command_line;
 struct fts_ts_data *fts_data;
 
 int enter_palm_mode(struct fts_ts_data *data);
+
+bool fts_usb_present(void)
+{
+#if IS_ENABLED(CONFIG_POWER_SUPPLY)
+	return power_supply_is_system_supplied() > 0;
+#else
+	return false;
+#endif
+}
 
 /*****************************************************************************
 * Static function prototypes
@@ -1422,7 +1434,7 @@ static int fts_ts_probe_entry(struct fts_ts_data *ts_data)
  	* Keep normal charger-mode state (0); the 0x8B write itself
  	* is the required trigger.
  	*/
-	ret = lct_fts_set_charger_mode(false);
+	ret = lct_fts_set_charger_mode(fts_usb_present());
         if (ret < 0)
 	       FTS_ERROR("failed to rearm FT3418 scan mode: %d", ret);
 

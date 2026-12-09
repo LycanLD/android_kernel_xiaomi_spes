@@ -276,26 +276,22 @@ int fts_ex_mode_recovery(struct fts_ts_data *ts_data)
 
 	/*
  	* Replacement FT3418 panels need a write to register 0x8B
- 	* after reset/resume to start touch scanning.
+ 	* after reset/resume to start touch scanning. Track USB so the
+ 	* panel runs its charger-noise tuning while plugged in.
  	*/
-	fts_ex_mode_switch(MODE_CHARGER,
-        	           ts_data->charger_mode ? ENABLE : DISABLE);
+	ts_data->charger_mode = fts_usb_present() ? ENABLE : DISABLE;
+	fts_ex_mode_switch(MODE_CHARGER, ts_data->charger_mode);
 
     return 0;
 }
 
 int lct_fts_set_charger_mode(bool en)
 {
+	struct fts_ts_data *ts_data = fts_data;
 	int ret = 0;
 
-	if (en) {
-		FTS_INFO("enter charger mode");
-		ret = fts_ex_mode_switch(MODE_CHARGER, ENABLE);
-	} else {
-		FTS_INFO("exit charger mode");
-		ret = fts_ex_mode_switch(MODE_CHARGER, DISABLE);
-	}
-
+	ts_data->charger_mode = en ? ENABLE : DISABLE;
+	ret = fts_ex_mode_switch(MODE_CHARGER, ts_data->charger_mode);
 	FTS_INFO("charger mode:%d", ts_data->charger_mode);
 	return ret;
 }
